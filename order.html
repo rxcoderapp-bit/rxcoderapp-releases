@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>線上訂購正式授權（每月限量 11 家）· RXcoderapp 藥局智慧小幫手系統</title>
+  <title>線上訂購正式授權（付款成功自動發序號）· RXcoderapp 藥局智慧小幫手系統</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -32,25 +32,18 @@
     .hero p { font-size: 13.5px; opacity: 0.92; margin-top: 4px; }
     .body { padding: 26px 32px 32px; }
 
-    .quota-banner {
-      border-radius: 14px; padding: 16px 18px; margin-bottom: 20px;
+    .auto-banner {
+      border-radius: 14px; padding: 15px 18px; margin-bottom: 20px;
       background: #ECFDF5; border: 1.5px solid #6EE7B7;
-      display: flex; flex-direction: column; gap: 8px;
+      display: flex; flex-direction: column; gap: 6px;
     }
-    .quota-banner.full { background: #FFF7ED; border-color: #FDBA74; }
-    .quota-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .quota-title { font-size: 15px; font-weight: 900; color: #064E3B; }
-    .quota-banner.full .quota-title { color: #9A3412; }
-    .quota-pill {
+    .auto-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .auto-title { font-size: 15px; font-weight: 900; color: #064E3B; }
+    .auto-pill {
       padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
       background: #1A6B5A; color: #FFFFFF;
     }
-    .quota-banner.full .quota-pill { background: #EA580C; }
-    .quota-bar { height: 8px; border-radius: 999px; background: #D1FAE5; overflow: hidden; }
-    .quota-fill { height: 100%; background: linear-gradient(90deg, #10B981, #059669); transition: width 0.35s ease; }
-    .quota-banner.full .quota-fill { background: linear-gradient(90deg, #F97316, #EA580C); }
-    .quota-sub { font-size: 12.5px; color: #065F46; }
-    .quota-banner.full .quota-sub { color: #9A3412; }
+    .auto-sub { font-size: 12.5px; color: #065F46; }
 
     .plan-summary {
       background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px;
@@ -90,7 +83,6 @@
     }
     .btn-submit:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.96; }
     .btn-submit:disabled { background: #94A3B8; box-shadow: none; cursor: not-allowed; }
-    .btn-submit.waitlist { background: linear-gradient(135deg, #EA580C 0%, #D97706 100%); }
 
     .result-box {
       display: none; margin-top: 20px; border-radius: 14px; padding: 20px;
@@ -98,14 +90,15 @@
     }
     .result-box.show { display: block; }
     .result-box.err { background: #FEF2F2; border-color: #F87171; color: #7F1D1D; }
-    .result-box.wait { background: #FFF7ED; border-color: #FB923C; color: #7C2D12; }
-    .btn-pay {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      width: 100%; margin-top: 14px; padding: 15px 20px; border-radius: 12px;
-      background: #0284C7; color: #FFFFFF; font-size: 16px; font-weight: 900;
-      text-decoration: none; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28);
+    .result-box.info { background: #EFF6FF; border-color: #60A5FA; color: #1E3A8A; }
+    .key-box {
+      margin-top: 10px; padding: 12px; border-radius: 10px; background: #0F172A; color: #34D399;
+      font-family: Consolas, monospace; font-size: 12.5px; word-break: break-all;
     }
-    .btn-pay:hover { background: #0369A1; }
+    .btn-copy {
+      margin-top: 10px; padding: 8px 14px; border: none; border-radius: 8px;
+      background: #0F766E; color: #FFFFFF; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
 
     .notice-small {
       margin-top: 18px; padding: 12px 14px; border-radius: 10px;
@@ -131,18 +124,19 @@
   <div class="container">
     <div class="hero">
       <a href="./index.html" class="back-link">← 返回 RXcoderapp 官方首頁</a>
-      <h1>🔑 線上訂購正式授權（每月限量 11 家）</h1>
-      <p>透過台灣藍新金流（NewebPay）安全付款｜支援信用卡一次付清、ATM 虛擬帳號、超商代碼</p>
+      <h1>🔑 線上訂購正式授權（付款成功自動發序號）</h1>
+      <p>串接台灣藍新金流（NewebPay MPG）安全付款｜支援信用卡一次付清、ATM 虛擬帳號、超商代碼</p>
     </div>
 
     <div class="body">
-      <div class="quota-banner" id="quotaBanner">
-        <div class="quota-top">
-          <span class="quota-title" id="quotaTitle">🔥 載入本月限量名額中...</span>
-          <span class="quota-pill" id="quotaPill">每月限量 11 家</span>
+      <div id="returnBanner" class="result-box" style="margin-top:0;margin-bottom:18px;"></div>
+
+      <div class="auto-banner">
+        <div class="auto-top">
+          <span class="auto-title">⚡ 24 小時全自動核發專屬離線序號</span>
+          <span class="auto-pill">Ed25519 本機離線授權</span>
         </div>
-        <div class="quota-bar"><div class="quota-fill" id="quotaFill" style="width: 0%;"></div></div>
-        <div class="quota-sub" id="quotaSub">為確保每家導入藥局之技術支援與 9 大中盤改版維護品質，每月僅限量開放 11 家新授權名額；額滿將自動切換為下月優先候補。</div>
+        <div class="auto-sub">填妥貴門市機器碼（HWID）並透過藍新金流完成付款後，系統將透過藍新加密回傳驗證入帳，自動簽發專屬 <code>RXKEY-</code> 授權序號並即時寄至您的收件信箱。</div>
       </div>
 
       <div class="plan-summary">
@@ -185,32 +179,32 @@
           <div class="field">
             <label for="ordPayMethod">預計付款方式（藍新金流）</label>
             <select id="ordPayMethod">
-              <option value="ATM">ATM 虛擬帳號轉帳（免人工對帳）</option>
-              <option value="CREDIT">信用卡一次付清</option>
-              <option value="CVS">超商代碼繳費</option>
+              <option value="CREDIT">信用卡一次付清（即時核發序號）</option>
+              <option value="ATM">ATM 虛擬帳號轉帳（入帳後自動發序號）</option>
+              <option value="CVS">超商代碼繳費（繳費入帳後自動發序號）</option>
             </select>
           </div>
         </div>
 
         <div class="field">
           <label for="ordNote">備註（選填）</label>
-          <input type="text" id="ordNote" placeholder="例如：LINE 聯絡帳號、常用 HIS 系統或特別需求">
+          <input type="text" id="ordNote" placeholder="例如：聯絡方式、常用 HIS 系統或特別需求">
         </div>
 
         <label class="agree-box">
           <input type="checkbox" id="ordAgree" required>
-          <span>我已完成或知悉 30 天免費試用機制，並已詳閱且同意 <a href="./legal.html#terms" target="_blank">《服務條款》</a>、<a href="./legal.html#privacy" target="_blank">《隱私權政策》</a> 及 <a href="./legal.html#refund" target="_blank">《數位內容退款政策》</a>（本商品屬非以有形媒介提供之數位內容，專屬序號簽發寄出後恕不退費；目前個人開發直營未開立統一發票）。</span>
+          <span>我已完成或知悉 30 天免費試用機制，並已詳閱且同意 <a href="./legal.html#terms" target="_blank">《服務條款》</a>、<a href="./legal.html#privacy" target="_blank">《隱私權政策》</a> 及 <a href="./legal.html#refund" target="_blank">《數位內容退款政策》</a>（本商品屬非以有形媒介提供之數位內容，專屬序號簽發寄出後恕不退費；目前由個人工作室直營，尚未開立統一發票）。</span>
         </label>
 
         <button type="submit" class="btn-submit" id="btnSubmitOrder">
-          🔒 確認保留本月名額並取得藍新付款連結（NT$ 3,600）
+          🔒 前往藍新金流安全付款並自動取得序號（NT$ 3,600）
         </button>
       </form>
 
       <div id="orderResultBox" class="result-box"></div>
 
       <div class="notice-small">
-        <strong>🛡️ 交付與客服承諾：</strong>完成藍新金流付款後，開發團隊將於 <strong>24 小時內</strong>以 Email 寄發專屬 <code>RXKEY-</code> 離線授權序號（請務必於藍新付款頁備註欄填入您的訂單編號或藥局名稱，以利加速核對）。若有任何疑問請聯繫 <a href="mailto:rxcoderapp@gmail.com" style="color:#92400E;font-weight:800;">rxcoderapp@gmail.com</a>。
+        <strong>🛡️ 自動交付與客服保障：</strong>透過藍新金流完成付款後，系統將於金流驗證入帳後<strong>自動即時寄發</strong>專屬 <code>RXKEY-</code> 離線授權序號至您的信箱（ATM／超商繳費依銀行入帳時間自動觸發）。若 15 分鐘內未於收件匣或垃圾信件匣收到序號，請附訂單編號聯繫 <a href="mailto:rxcoderapp@gmail.com" style="color:#92400E;font-weight:800;">rxcoderapp@gmail.com</a>，客服最晚 24 小時內補寄。
       </div>
 
       <div class="anti-fraud-box">
@@ -231,68 +225,70 @@
   </div>
 
   <script>
-    // 1. 部署新版 tools/order_quota_gas_webapp.gs 後，將 Web App URL 填入此處
-    const ORDER_GAS_URL = "";
-    // 2. 藍新金流個人會員過審並建立 NT$ 3,600 快速收款連結 (EPG) 後，填入此處（1 行即刻上線！）
-    const NEWEBPAY_EPG_URL = "";
-    const MONTHLY_LIMIT = 11;
-
-    let currentQuota = { month: "", used: 0, max: MONTHLY_LIMIT, remaining: MONTHLY_LIMIT, is_full: false };
+    // 藍新商店過審並部署 tools/newebpay_mpg_worker 後，將 Worker 網址填入此處（不含結尾斜線）
+    // 範例：const MPG_API_BASE = "https://rxcoderapp-pay.your-account.workers.dev";
+    const MPG_API_BASE = "";
 
     function esc(s) {
       return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
     }
 
-    function renderQuotaUI(q) {
-      currentQuota = q;
-      const banner = document.getElementById("quotaBanner");
-      const title = document.getElementById("quotaTitle");
-      const pill = document.getElementById("quotaPill");
-      const fill = document.getElementById("quotaFill");
-      const sub = document.getElementById("quotaSub");
-      const btn = document.getElementById("btnSubmitOrder");
-
-      const ymLabel = q.month || new Date().toISOString().slice(0, 7);
-      const pct = Math.min(100, Math.round(((q.used || 0) / (q.max || MONTHLY_LIMIT)) * 100));
-      fill.style.width = pct + "%";
-
-      if (q.is_full || (q.remaining <= 0)) {
-        banner.classList.add("full");
-        title.textContent = `📋 ${ymLabel} 本月限量 ${q.max} 家名額已全數額滿`;
-        pill.textContent = "本月已額滿 · 開放下月候補";
-        sub.textContent = "為維持服務品質與每月限量控管，本月已停止收款。歡迎填寫下方表單免費登記「下月優先候補」，次月 1 日開放時將優先通知您！";
-        btn.classList.add("waitlist");
-        btn.textContent = "📋 登記下月優先候補通知（免費登記・免先付款）";
-      } else {
-        banner.classList.remove("full");
-        title.textContent = `🔥 ${ymLabel} 限量導入名額開放中：尚餘 ${q.remaining} / ${q.max} 家`;
-        pill.textContent = `剩餘 ${q.remaining} 名額`;
-        btn.classList.remove("waitlist");
-        btn.textContent = "🔒 確認保留本月名額並取得藍新付款連結（NT$ 3,600）";
+    function postToNewebPay(gatewayUrl, fields) {
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = gatewayUrl;
+      form.style.display = "none";
+      for (const [k, v] of Object.entries(fields)) {
+        const inp = document.createElement("input");
+        inp.type = "hidden";
+        inp.name = k;
+        inp.value = String(v == null ? "" : v);
+        form.appendChild(inp);
       }
+      document.body.appendChild(form);
+      form.submit();
     }
 
-    async function loadQuotaStatus() {
-      const ym = new Date().toISOString().slice(0, 7);
-      if (!ORDER_GAS_URL) {
-        renderQuotaUI({ month: ym, used: 0, max: MONTHLY_LIMIT, remaining: MONTHLY_LIMIT, is_full: false });
+    async function checkReturnedOrder() {
+      const params = new URLSearchParams(location.search);
+      const orderId = (params.get("order_id") || "").trim();
+      if (!orderId) return;
+      const banner = document.getElementById("returnBanner");
+      banner.className = "result-box show info";
+      banner.innerHTML = `<div style="font-size:15px;font-weight:900;">⏳ 正在查詢訂單 <code>${esc(orderId)}</code> 付款與自動發序號狀態...</div>`;
+
+      if (!MPG_API_BASE) {
+        banner.className = "result-box show";
+        banner.innerHTML = `<div style="font-size:15px;font-weight:900;color:#065F46;">✅ 已收到您的付款返回通知（訂單編號：<code>${esc(orderId)}</code>）</div>
+          <div style="font-size:13.5px;margin-top:6px;">系統收到藍新入帳通知後將自動把專屬 <code>RXKEY-</code> 授權序號寄至您的收件信箱，請留意收件匣或垃圾信件匣。</div>`;
         return;
       }
+
       try {
-        const res = await fetch(`${ORDER_GAS_URL}?action=quota_status&t=${Date.now()}`);
+        const res = await fetch(`${MPG_API_BASE}/api/order-status?order_id=${encodeURIComponent(orderId)}`);
         const data = await res.json();
-        if (data && data.ok) {
-          renderQuotaUI({
-            month: data.month || ym,
-            used: Number(data.used_orders || 0),
-            max: Number(data.max_orders || MONTHLY_LIMIT),
-            remaining: Number(data.remaining_orders != null ? data.remaining_orders : MONTHLY_LIMIT),
-            is_full: Boolean(data.is_full),
-          });
-          return;
+        if (data && data.ok && data.status === "PAID" && data.license_key) {
+          banner.className = "result-box show";
+          banner.innerHTML = `
+            <div style="font-size:16px;font-weight:900;color:#065F46;">🎉 付款完成！已自動簽發您的專屬離線授權序號</div>
+            <div style="font-size:13.5px;margin-top:6px;color:#0F172A;">
+              ・訂單編號：<code>${esc(orderId)}</code><br>
+              ・同時已自動寄送備份至您的收件信箱（請打開桌面軟體 ➜「關於與授權管理」➜ 貼上啟用）：
+            </div>
+            <div class="key-box" id="issuedKeyBox">${esc(data.license_key)}</div>
+            <button type="button" class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('issuedKeyBox').textContent).then(()=>this.textContent='✅ 已複製序號！')">📋 一鍵複製授權序號</button>
+          `;
+        } else {
+          banner.className = "result-box show info";
+          banner.innerHTML = `
+            <div style="font-size:15px;font-weight:900;">🕒 訂單 <code>${esc(orderId)}</code> 正在等待藍新金流最終入帳確認</div>
+            <div style="font-size:13px;margin-top:6px;">ATM／超商代碼繳費完成後，系統將於收到藍新通知當下自動把 <code>RXKEY-</code> 序號寄至您的 Email。您可稍後重新整理本頁查詢。</div>
+          `;
         }
-      } catch (_) {}
-      renderQuotaUI({ month: ym, used: 0, max: MONTHLY_LIMIT, remaining: MONTHLY_LIMIT, is_full: false });
+      } catch (_) {
+        banner.className = "result-box show info";
+        banner.innerHTML = `<div style="font-size:14px;font-weight:800;">✅ 訂單 <code>${esc(orderId)}</code> 已完成結帳流程，授權序號將於藍新入帳確認後自動寄至您的信箱。</div>`;
+      }
     }
 
     document.getElementById("orderForm").addEventListener("submit", async (ev) => {
@@ -301,7 +297,7 @@
       const btn = document.getElementById("btnSubmitOrder");
       const pharmacy = document.getElementById("ordPharmacy").value.trim();
       const email = document.getElementById("ordEmail").value.trim();
-      const hwid = document.getElementById("ordHwid").value.trim();
+      const hwid = document.getElementById("ordHwid").value.trim().toUpperCase();
       const ordType = document.getElementById("ordType").value;
       const payMethod = document.getElementById("ordPayMethod").value;
       const note = document.getElementById("ordNote").value.trim();
@@ -310,75 +306,50 @@
         return alert("請填入正確的本機門市專屬機器碼 (HWID)！");
       }
 
+      if (!MPG_API_BASE) {
+        box.className = "result-box show info";
+        box.innerHTML = `
+          <div style="font-size:16px;font-weight:900;">🛠️ 藍新金流 MPG 自動發序號商店審核開通中</div>
+          <div style="font-size:13.5px;margin-top:8px;line-height:1.7;">
+            目前線上金流正進行商店審核作業，開通後即可於本頁直接刷卡／ATM 轉帳並自動秒收序號。<br>
+            若您已完成 30 天免費試用並有急迫授權需求，歡迎先來信 <a href="mailto:rxcoderapp@gmail.com" style="color:#1D4ED8;font-weight:800;">rxcoderapp@gmail.com</a>（附上門市名稱與機器碼 <code>${esc(hwid)}</code>），我們將優先通知您開通進度！
+          </div>`;
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+
       btn.disabled = true;
-      btn.textContent = "⏳ 正在核對本月名額並建立訂單...";
+      btn.textContent = "⏳ 正在建立藍新金流加密結帳單...";
       box.className = "result-box";
 
       try {
-        let orderId = `RX${new Date().toISOString().slice(0, 7).replace("-", "")}-PREVIEW`;
-        let isWaitlist = currentQuota.is_full;
-        let payUrl = NEWEBPAY_EPG_URL;
-
-        if (ORDER_GAS_URL) {
-          const res = await fetch(ORDER_GAS_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "create_order",
-              pharmacy_name: pharmacy,
-              email,
-              hwid,
-              order_type: ordType,
-              pay_method: payMethod,
-              note,
-              amount: 3600,
-              plan: "ANNUAL_EARLY_3600",
-            }),
-          });
-          const data = await res.json();
-          if (!res.ok || !data.ok) {
-            throw new Error(data.error || `系統忙碌中 (HTTP ${res.status})`);
-          }
-          orderId = data.orderId || orderId;
-          isWaitlist = Boolean(data.waitlist);
-          payUrl = data.paymentUrl || payUrl;
-          if (data.quota) renderQuotaUI(data.quota);
+        const res = await fetch(`${MPG_API_BASE}/api/create-order`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            pharmacy_name: pharmacy,
+            email,
+            hwid,
+            order_type: ordType,
+            pay_method: payMethod,
+            note,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok || !data.gateway_url || !data.mpg_fields) {
+          throw new Error((data && data.error) || `建立結帳單失敗 (HTTP ${res.status})`);
         }
-
-        if (isWaitlist) {
-          box.className = "result-box show wait";
-          box.innerHTML = `
-            <div style="font-size:16px;font-weight:900;margin-bottom:6px;">📋 已為您登記下月優先候補！</div>
-            <p style="font-size:13.5px;">候補編號：<code>${esc(orderId)}</code>（門市：${esc(pharmacy)}）。次月 1 日開放新名額時將優先寄信通知至 <strong>${esc(email)}</strong>，目前不需提前付款。</p>
-          `;
-        } else {
-          const payBtnHtml = payUrl
-            ? `<a href="${esc(payUrl)}" target="_blank" rel="noopener noreferrer" class="btn-pay">💳 前往藍新金流安全付款（NT$ 3,600）</a>`
-            : `<div style="margin-top:12px;padding:12px 14px;border-radius:10px;background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412;font-size:13px;">
-                <strong>ℹ️ 藍新金流收款連結審核開通中：</strong>您的預約單號 <code>${esc(orderId)}</code> 已保留，金流連結開通後將立即寄送至 <strong>${esc(email)}</strong>（或來信 <a href="mailto:rxcoderapp@gmail.com" style="color:#9A3412;font-weight:800;">rxcoderapp@gmail.com</a> 洽詢）。
-              </div>`;
-          box.className = "result-box show";
-          box.innerHTML = `
-            <div style="font-size:16px;font-weight:900;color:#064E3B;margin-bottom:6px;">✅ 已成功為您保留本月授權名額！</div>
-            <div style="font-size:13.5px;color:#065F46;">
-              ・訂單編號：<code>${esc(orderId)}</code><br>
-              ・綁定門市：<strong>${esc(pharmacy)}</strong>（機器碼：<code>${esc(hwid)}</code>）<br>
-              ・授權方案：早鳥單店年授權（365 天）— <strong>NT$ 3,600</strong><br>
-              ・提醒：前往藍新金流結帳時，建議於備註欄填寫訂單編號 <code>${esc(orderId)}</code>，確認入帳後 24 小時內將寄送序號至 <strong>${esc(email)}</strong>。
-            </div>
-            ${payBtnHtml}
-          `;
-        }
+        btn.textContent = "🔒 正在導向藍新金流加密付款頁面...";
+        postToNewebPay(data.gateway_url, data.mpg_fields);
       } catch (err) {
         box.className = "result-box show err";
-        box.innerHTML = `<strong>❌ 訂單送出失敗：</strong>${esc(err.message || String(err))}。請稍後再試或直接來信 <a href="mailto:rxcoderapp@gmail.com">rxcoderapp@gmail.com</a>。`;
-      } finally {
+        box.innerHTML = `<strong>❌ 建立訂單失敗：</strong>${esc(err.message || String(err))}<br>請稍後重試，或來信 <a href="mailto:rxcoderapp@gmail.com">rxcoderapp@gmail.com</a>。`;
         btn.disabled = false;
-        renderQuotaUI(currentQuota);
+        btn.textContent = "🔒 前往藍新金流安全付款並自動取得序號（NT$ 3,600）";
       }
     });
 
-    loadQuotaStatus();
+    checkReturnedOrder();
   </script>
 </body>
 </html>
