@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>線上訂購正式授權（付款成功自動發序號）· RXcoderapp 藥局智慧小幫手系統</title>
+  <title>線上訂購正式授權（一年 NT$ 1,800 / 終身買斷 NT$ 3,600）· RXcoderapp 藥局智慧小幫手系統</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -33,7 +33,7 @@
     .body { padding: 26px 32px 32px; }
 
     .auto-banner {
-      border-radius: 14px; padding: 15px 18px; margin-bottom: 20px;
+      border-radius: 14px; padding: 15px 18px; margin-bottom: 18px;
       background: #ECFDF5; border: 1.5px solid #6EE7B7;
       display: flex; flex-direction: column; gap: 6px;
     }
@@ -45,16 +45,28 @@
     }
     .auto-sub { font-size: 12.5px; color: #065F46; }
 
-    .plan-summary {
-      background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px;
-      padding: 16px 18px; margin-bottom: 20px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+    .plan-card {
+      position: relative; border: 2px solid #CBD5E1; border-radius: 14px;
+      padding: 16px 18px; cursor: pointer; background: #F8FAFC; transition: all 0.15s;
     }
-    .plan-price { font-size: 28px; font-weight: 900; color: #0B3B31; }
-    .plan-unit { font-size: 13px; color: #64748B; font-weight: 700; }
+    .plan-card:hover { border-color: #1A6B5A; }
+    .plan-card.active {
+      border-color: #1A6B5A; background: #ECFDF5;
+      box-shadow: 0 8px 22px rgba(26, 107, 90, 0.14);
+    }
+    .plan-tag {
+      display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 9px;
+      border-radius: 999px; background: #D97706; color: #FFFFFF; margin-bottom: 6px;
+    }
+    .plan-tag.basic { background: #475569; }
+    .plan-name { font-size: 15.5px; font-weight: 900; color: #0F172A; }
+    .plan-price { font-size: 26px; font-weight: 900; color: #0B3B31; margin-top: 4px; }
+    .plan-unit { font-size: 12.5px; color: #64748B; font-weight: 700; }
+    .plan-desc { font-size: 12px; color: #475569; margin-top: 6px; line-height: 1.5; }
 
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } .hero, .body { padding-left: 18px; padding-right: 18px; } }
+    @media (max-width: 640px) { .plan-grid, .form-grid { grid-template-columns: 1fr; } .hero, .body { padding-left: 18px; padding-right: 18px; } }
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 13px; font-weight: 800; color: #1E293B; margin-bottom: 5px; }
     .field input, .field select, .field textarea {
@@ -125,7 +137,7 @@
     <div class="hero">
       <a href="./index.html" class="back-link">← 返回 RXcoderapp 官方首頁</a>
       <h1>🔑 線上訂購正式授權（付款成功自動發序號）</h1>
-      <p>串接台灣藍新金流（NewebPay MPG）安全付款｜支援信用卡一次付清、ATM 虛擬帳號、超商代碼</p>
+      <p>串接台灣藍新金流（NewebPay MPG）安全付款｜早鳥一年 NT$ 1,800 · 終身買斷 NT$ 3,600</p>
     </div>
 
     <div class="body">
@@ -136,21 +148,26 @@
           <span class="auto-title">⚡ 24 小時全自動核發專屬離線序號</span>
           <span class="auto-pill">Ed25519 本機離線授權</span>
         </div>
-        <div class="auto-sub">填妥貴門市機器碼（HWID）並透過藍新金流完成付款後，系統將透過藍新加密回傳驗證入帳，自動簽發專屬 <code>RXKEY-</code> 授權序號並即時寄至您的收件信箱。</div>
+        <div class="auto-sub">選擇授權方案、填妥貴門市機器碼（HWID）並透過藍新金流完成付款後，系統將自動簽發專屬 <code>RXKEY-</code> 授權序號並即時寄至您的信箱。</div>
       </div>
 
-      <div class="plan-summary">
-        <div>
-          <div style="font-size:15.5px;font-weight:900;color:#0F172A;">早鳥單店年授權（365 天全功能）</div>
-          <div style="font-size:12.5px;color:#475569;margin-top:2px;">含 8 大核心模組 ＋ 1 年免費 OTA 更新 ＋ 9 大中盤維護 ＋ 健保／食藥署雲端同步</div>
+      <div class="plan-grid" role="radiogroup" aria-label="選擇授權方案">
+        <div class="plan-card" id="planCardAnnual" data-plan="ANNUAL_1800" onclick="selectPlan('ANNUAL_1800')">
+          <span class="plan-tag basic">早鳥入門・單次付清</span>
+          <div class="plan-name">早鳥單店一年授權（365 天）</div>
+          <div class="plan-price">NT$ 1,800 <span class="plan-unit">/ 年（平均 NT$ 150/月）</span></div>
+          <div class="plan-desc">含 8 大核心模組 ＋ 1 年 OTA 升級 ＋ 9 大中盤維護；到期不自動扣款。</div>
         </div>
-        <div style="text-align:right;">
-          <span class="plan-price">NT$ 3,600</span>
-          <span class="plan-unit">/ 年（平均 NT$ 300/月）</span>
+        <div class="plan-card active" id="planCardPermanent" data-plan="PERMANENT_3600" onclick="selectPlan('PERMANENT_3600')">
+          <span class="plan-tag">👑 最超值・兩年即回本</span>
+          <div class="plan-name">終身單機買斷旗艦版（永久）</div>
+          <div class="plan-price">NT$ 3,600 <span class="plan-unit">/ 一次買斷・免年費</span></div>
+          <div class="plan-desc">永久解鎖 8 大核心模組 ＋ 免費 OTA 更新 ＋ 電腦故障每年免費換機 1 次。</div>
         </div>
       </div>
 
       <form id="orderForm">
+        <input type="hidden" id="ordPlan" value="PERMANENT_3600">
         <div class="form-grid">
           <div class="field">
             <label for="ordPharmacy">門市／藥局名稱（或藥師稱呼）*</label>
@@ -172,8 +189,8 @@
           <div class="field">
             <label for="ordType">申請類型</label>
             <select id="ordType">
-              <option value="NEW">新門市訂購（早鳥年授權 NT$ 3,600）</option>
-              <option value="RENEW">既有門市續約（年授權 NT$ 3,600）</option>
+              <option value="NEW">新門市訂購</option>
+              <option value="RENEW">既有門市續約／升級終身買斷</option>
             </select>
           </div>
           <div class="field">
@@ -197,7 +214,7 @@
         </label>
 
         <button type="submit" class="btn-submit" id="btnSubmitOrder">
-          🔒 前往藍新金流安全付款並自動取得序號（NT$ 3,600）
+          🔒 前往藍新金流安全付款（終身買斷版 NT$ 3,600）
         </button>
       </form>
 
@@ -226,8 +243,24 @@
 
   <script>
     // 藍新商店過審並部署 tools/newebpay_mpg_worker 後，將 Worker 網址填入此處（不含結尾斜線）
-    // 範例：const MPG_API_BASE = "https://rxcoderapp-pay.your-account.workers.dev";
     const MPG_API_BASE = "";
+
+    const PLAN_META = {
+      ANNUAL_1800: { label: "早鳥一年授權版", price: 1800 },
+      PERMANENT_3600: { label: "終身買斷版", price: 3600 },
+    };
+
+    function selectPlan(planId) {
+      const id = PLAN_META[planId] ? planId : "PERMANENT_3600";
+      document.getElementById("ordPlan").value = id;
+      document.getElementById("planCardAnnual").classList.toggle("active", id === "ANNUAL_1800");
+      document.getElementById("planCardPermanent").classList.toggle("active", id === "PERMANENT_3600");
+      const meta = PLAN_META[id];
+      const btn = document.getElementById("btnSubmitOrder");
+      if (btn && !btn.disabled) {
+        btn.textContent = `🔒 前往藍新金流安全付款（${meta.label} NT$ ${meta.price.toLocaleString()}）`;
+      }
+    }
 
     function esc(s) {
       return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
@@ -251,6 +284,9 @@
 
     async function checkReturnedOrder() {
       const params = new URLSearchParams(location.search);
+      const qPlan = (params.get("plan") || "").trim().toUpperCase();
+      if (PLAN_META[qPlan]) selectPlan(qPlan);
+
       const orderId = (params.get("order_id") || "").trim();
       if (!orderId) return;
       const banner = document.getElementById("returnBanner");
@@ -295,6 +331,8 @@
       ev.preventDefault();
       const box = document.getElementById("orderResultBox");
       const btn = document.getElementById("btnSubmitOrder");
+      const plan = document.getElementById("ordPlan").value;
+      const meta = PLAN_META[plan] || PLAN_META.PERMANENT_3600;
       const pharmacy = document.getElementById("ordPharmacy").value.trim();
       const email = document.getElementById("ordEmail").value.trim();
       const hwid = document.getElementById("ordHwid").value.trim().toUpperCase();
@@ -311,6 +349,7 @@
         box.innerHTML = `
           <div style="font-size:16px;font-weight:900;">🛠️ 藍新金流 MPG 自動發序號商店審核開通中</div>
           <div style="font-size:13.5px;margin-top:8px;line-height:1.7;">
+            您選擇的方案為：<strong>${esc(meta.label)}（NT$ ${meta.price.toLocaleString()}）</strong>。<br>
             目前線上金流正進行商店審核作業，開通後即可於本頁直接刷卡／ATM 轉帳並自動秒收序號。<br>
             若您已完成 30 天免費試用並有急迫授權需求，歡迎先來信 <a href="mailto:rxcoderapp@gmail.com" style="color:#1D4ED8;font-weight:800;">rxcoderapp@gmail.com</a>（附上門市名稱與機器碼 <code>${esc(hwid)}</code>），我們將優先通知您開通進度！
           </div>`;
@@ -327,6 +366,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            plan,
             pharmacy_name: pharmacy,
             email,
             hwid,
@@ -345,7 +385,7 @@
         box.className = "result-box show err";
         box.innerHTML = `<strong>❌ 建立訂單失敗：</strong>${esc(err.message || String(err))}<br>請稍後重試，或來信 <a href="mailto:rxcoderapp@gmail.com">rxcoderapp@gmail.com</a>。`;
         btn.disabled = false;
-        btn.textContent = "🔒 前往藍新金流安全付款並自動取得序號（NT$ 3,600）";
+        selectPlan(plan);
       }
     });
 
