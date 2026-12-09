@@ -194,11 +194,9 @@
             </select>
           </div>
           <div class="field">
-            <label for="ordPayMethod">預計付款方式（藍新金流）</label>
+            <label for="ordPayMethod">付款方式（藍新金流）</label>
             <select id="ordPayMethod">
-              <option value="CREDIT">信用卡一次付清（即時核發序號）</option>
-              <option value="ATM">ATM 虛擬帳號轉帳（入帳後自動發序號）</option>
-              <option value="CVS">超商代碼繳費（繳費入帳後自動發序號）</option>
+              <option value="CREDIT">信用卡一次付清（刷卡即時自動核發序號）</option>
             </select>
           </div>
         </div>
@@ -242,8 +240,8 @@
   </div>
 
   <script>
-    // 藍新商店過審並部署 tools/newebpay_mpg_worker 後，將 Worker 網址填入此處（不含結尾斜線）
-    const MPG_API_BASE = "";
+    // 已部署正式 Cloudflare Worker（藍新金流 MPG v2.0 全自動發序號後端）
+    const MPG_API_BASE = "https://rxcoderapp-newebpay-mpg.newebpay-mpg-worker.workers.dev";
 
     const PLAN_META = {
       ANNUAL_1800: { label: "早鳥一年授權版", price: 1800 },
@@ -300,31 +298,42 @@
         return;
       }
 
-      try {
-        const res = await fetch(`${MPG_API_BASE}/api/order-status?order_id=${encodeURIComponent(orderId)}`);
-        const data = await res.json();
-        if (data && data.ok && data.status === "PAID" && data.license_key) {
-          banner.className = "result-box show";
-          banner.innerHTML = `
-            <div style="font-size:16px;font-weight:900;color:#065F46;">🎉 付款完成！已自動簽發您的專屬離線授權序號</div>
-            <div style="font-size:13.5px;margin-top:6px;color:#0F172A;">
-              ・訂單編號：<code>${esc(orderId)}</code><br>
-              ・同時已自動寄送備份至您的收件信箱（請打開桌面軟體 ➜「關於與授權管理」➜ 貼上啟用）：
-            </div>
-            <div class="key-box" id="issuedKeyBox">${esc(data.license_key)}</div>
-            <button type="button" class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('issuedKeyBox').textContent).then(()=>this.textContent='✅ 已複製序號！')">📋 一鍵複製授權序號</button>
-          `;
-        } else {
+      async function pollOrderStatus(attempt = 1) {
+        try {
+          const res = await fetch(`${MPG_API_BASE}/api/order-status?order_id=${encodeURIComponent(orderId)}`);
+          const data = await res.json();
+          if (data && data.ok && data.status === "PAID" && data.license_key) {
+            banner.className = "result-box show";
+            banner.innerHTML = `
+              <div style="font-size:16px;font-weight:900;color:#065F46;">🎉 付款完成！已自動簽發您的專屬離線授權序號</div>
+              <div style="font-size:13.5px;margin-top:6px;color:#0F172A;">
+                ・訂單編號：<code>${esc(orderId)}</code><br>
+                ・同時已自動寄送備份至您的收件信箱（請打開桌面軟體 ➜「關於與授權管理」➜ 貼上啟用）：
+              </div>
+              <div class="key-box" id="issuedKeyBox">${esc(data.license_key)}</div>
+              <button type="button" class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('issuedKeyBox').textContent).then(()=>this.textContent='✅ 已複製序號！')">📋 一鍵複製授權序號</button>
+            `;
+            return;
+          }
+          if (attempt < 5) {
+            setTimeout(() => pollOrderStatus(attempt + 1), 2500);
+            return;
+          }
           banner.className = "result-box show info";
           banner.innerHTML = `
             <div style="font-size:15px;font-weight:900;">🕒 訂單 <code>${esc(orderId)}</code> 正在等待藍新金流最終入帳確認</div>
-            <div style="font-size:13px;margin-top:6px;">ATM／超商代碼繳費完成後，系統將於收到藍新通知當下自動把 <code>RXKEY-</code> 序號寄至您的 Email。您可稍後重新整理本頁查詢。</div>
+            <div style="font-size:13px;margin-top:6px;">款項確認完成後，系統將自動把 <code>RXKEY-</code> 序號寄至您的 Email。您可稍後重新整理本頁查詢。</div>
           `;
+        } catch (_) {
+          if (attempt < 3) {
+            setTimeout(() => pollOrderStatus(attempt + 1), 2500);
+            return;
+          }
+          banner.className = "result-box show info";
+          banner.innerHTML = `<div style="font-size:14px;font-weight:800;">✅ 訂單 <code>${esc(orderId)}</code> 已完成結帳流程，授權序號將於藍新入帳確認後自動寄至您的信箱。</div>`;
         }
-      } catch (_) {
-        banner.className = "result-box show info";
-        banner.innerHTML = `<div style="font-size:14px;font-weight:800;">✅ 訂單 <code>${esc(orderId)}</code> 已完成結帳流程，授權序號將於藍新入帳確認後自動寄至您的信箱。</div>`;
       }
+      pollOrderStatus(1);
     }
 
     document.getElementById("orderForm").addEventListener("submit", async (ev) => {
