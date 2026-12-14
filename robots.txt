@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rxcoderapp-bit.github.io/rxcoderapp-releases/sitemap.xml
