@@ -116,6 +116,29 @@
       margin-top: 18px; padding: 12px 14px; border-radius: 10px;
       background: #FFFBEB; border: 1px solid #FDE68A; font-size: 12.5px; color: #78350F;
     }
+    .voucher-card {
+      margin-top: 22px; padding: 20px 22px; border-radius: 16px;
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 38%);
+      border: 2px solid #F59E0B;
+      box-shadow: 0 10px 24px rgba(217, 119, 6, 0.1);
+    }
+    .voucher-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .voucher-title { font-size: 17px; font-weight: 900; color: #92400E; }
+    .voucher-badge { background: #D97706; color: #FFFFFF; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+    .voucher-sub { font-size: 13px; color: #78350F; margin-bottom: 14px; }
+    .btn-voucher {
+      width: 100%; padding: 13px 18px; border: none; border-radius: 11px;
+      background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+      color: #FFFFFF; font-size: 15px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(180, 83, 9, 0.24); transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn-voucher:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.96; }
+    .btn-voucher:disabled { background: #94A3B8; box-shadow: none; cursor: not-allowed; }
+    .jump-voucher {
+      display: inline-block; margin-top: 4px; font-size: 12.5px; font-weight: 800;
+      color: #B45309; text-decoration: none;
+    }
+    .jump-voucher:hover { text-decoration: underline; }
     .anti-fraud-box {
       margin-top: 12px; padding: 13px 15px; border-radius: 10px;
       background: #FEF2F2; border: 1px solid #FECACA; font-size: 12.5px; color: #7F1D1D;
@@ -148,7 +171,7 @@
           <span class="auto-title">⚡ 24 小時全自動核發專屬離線序號</span>
           <span class="auto-pill">Ed25519 本機離線授權</span>
         </div>
-        <div class="auto-sub">選擇授權方案、填妥貴門市機器碼（HWID）並透過藍新金流完成付款後，系統將自動簽發專屬 <code>RXKEY-</code> 授權序號並即時寄至您的信箱。</div>
+        <div class="auto-sub">選擇授權方案、填妥貴門市機器碼（HWID）並透過藍新金流完成付款後，系統將自動簽發專屬 <code>RXKEY-</code> 授權序號並即時寄至您的信箱。<br><a href="#voucher" class="jump-voucher">🎁 已持有「1 年免費／公關兌換碼」？點此免付款直接兌換正式序號 ↓</a></div>
       </div>
 
       <div class="plan-grid" role="radiogroup" aria-label="選擇授權方案">
@@ -218,6 +241,40 @@
 
       <div id="orderResultBox" class="result-box"></div>
 
+      <div id="voucher" class="voucher-card">
+        <div class="voucher-head">
+          <div class="voucher-title">🎁 1 年授權兌換碼專區（免費／公關序號兌換）</div>
+          <span class="voucher-badge">一次性防外流 · 限綁定 1 台電腦</span>
+        </div>
+        <div class="voucher-sub">
+          已取得 <code>RX1Y-XXXX-XXXX</code> 兌換碼的藥局夥伴，請於下方填入兌換碼與貴門市機器碼（HWID），系統將立即簽發綁定該台電腦的 <strong>365 天正式 <code>RXKEY-</code> 離線授權序號</strong>（兌換後原兌換碼即作廢，他機無法重複使用）。
+        </div>
+        <form id="voucherForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="vchCode">兌換序號 *</label>
+              <input type="text" id="vchCode" required placeholder="例如：RX1Y-XXXX-XXXX" style="font-family:Consolas,monospace;font-weight:800;letter-spacing:1px;text-transform:uppercase;">
+            </div>
+            <div class="field">
+              <label for="vchPharmacy">門市／藥局名稱（或藥師稱呼）*</label>
+              <input type="text" id="vchPharmacy" required placeholder="例如：仁愛社區健保藥局 / 陳藥師">
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="vchHwid">本機門市專屬機器碼 (HWID) *</label>
+              <input type="text" id="vchHwid" required placeholder="請貼上軟體複製的機器碼（RX-XXXX-...）" style="font-family:Consolas,monospace;">
+            </div>
+            <div class="field">
+              <label for="vchEmail">收件 Email（選填，可自動寄送序號備份）</label>
+              <input type="email" id="vchEmail" placeholder="留空亦可直接於畫面複製序號">
+            </div>
+          </div>
+          <button type="submit" class="btn-voucher" id="btnRedeemVoucher">🎁 立即兌換 1 年正式授權序號</button>
+        </form>
+        <div id="voucherResultBox" class="result-box"></div>
+      </div>
+
       <div class="notice-small">
         <strong>🛡️ 自動交付與客服保障：</strong>透過藍新金流完成付款後，系統將於金流驗證入帳後<strong>自動即時寄發</strong>專屬 <code>RXKEY-</code> 離線授權序號至您的信箱（ATM／超商繳費依銀行入帳時間自動觸發）。若 15 分鐘內未於收件匣或垃圾信件匣收到序號，請附訂單編號聯繫 <a href="mailto:rxcoderapp@gmail.com" style="color:#92400E;font-weight:800;">rxcoderapp@gmail.com</a>，客服最晚 24 小時內補寄。
       </div>
@@ -284,6 +341,14 @@
       const params = new URLSearchParams(location.search);
       const qPlan = (params.get("plan") || "").trim().toUpperCase();
       if (PLAN_META[qPlan]) selectPlan(qPlan);
+
+      const qVoucher = (params.get("voucher") || "").trim().toUpperCase();
+      if (qVoucher) {
+        const vInp = document.getElementById("vchCode");
+        if (vInp) vInp.value = qVoucher;
+        const vCard = document.getElementById("voucher");
+        if (vCard) setTimeout(() => vCard.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+      }
 
       const orderId = (params.get("order_id") || "").trim();
       if (!orderId) return;
@@ -395,6 +460,55 @@
         box.innerHTML = `<strong>❌ 建立訂單失敗：</strong>${esc(err.message || String(err))}<br>請稍後重試，或來信 <a href="mailto:rxcoderapp@gmail.com">rxcoderapp@gmail.com</a>。`;
         btn.disabled = false;
         selectPlan(plan);
+      }
+    });
+
+    document.getElementById("voucherForm").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const box = document.getElementById("voucherResultBox");
+      const btn = document.getElementById("btnRedeemVoucher");
+      const code = document.getElementById("vchCode").value.trim().toUpperCase();
+      const pharmacy = document.getElementById("vchPharmacy").value.trim();
+      const hwid = document.getElementById("vchHwid").value.trim().toUpperCase();
+      const email = document.getElementById("vchEmail").value.trim();
+
+      if (code.length < 8) return alert("請輸入完整的兌換序號（例如 RX1Y-XXXX-XXXX）！");
+      if (hwid.length < 6) return alert("請填入正確的本機門市專屬機器碼 (HWID)！");
+
+      btn.disabled = true;
+      btn.textContent = "⏳ 正在驗證兌換碼並簽發專屬離線序號...";
+      box.className = "result-box";
+
+      try {
+        const res = await fetch(`${MPG_API_BASE}/api/redeem-voucher`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code, pharmacy_name: pharmacy, hwid, email }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok || !data.license_key) {
+          throw new Error((data && data.error) || `兌換失敗 (HTTP ${res.status})`);
+        }
+        box.className = "result-box show";
+        box.innerHTML = `
+          <div style="font-size:16px;font-weight:900;color:#065F46;">🎉 兌換成功！已簽發貴門市專屬 1 年正式授權序號</div>
+          <div style="font-size:13.5px;margin-top:6px;color:#0F172A;">
+            ・兌換碼：<code>${esc(data.code)}</code>（已綁定作廢，限本機使用）<br>
+            ・授權門市：<strong>${esc(data.pharmacy_name)}</strong> ｜ 機器碼：<code>${esc(data.hwid)}</code><br>
+            ・授權效期：<strong>${esc(data.expires || "365 天")}</strong>${data.email_sent && email ? "（同步已寄送備份至您的信箱）" : ""}
+          </div>
+          <div class="key-box" id="voucherIssuedKeyBox">${esc(data.license_key)}</div>
+          <button type="button" class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('voucherIssuedKeyBox').textContent).then(()=>this.textContent='✅ 已複製授權序號！')">📋 一鍵複製授權序號</button>
+          <div style="font-size:12.5px;color:#065F46;margin-top:8px;">
+            👉 <strong>啟用步驟</strong>：打開桌面軟體 RXcoderapp ➜ 左側「ℹ️ 關於與授權管理」➜ 點「🔑 輸入序號解鎖正式版」貼上即可永久離線驗章啟用！
+          </div>`;
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } catch (err) {
+        box.className = "result-box show err";
+        box.innerHTML = `<strong>❌ 兌換失敗：</strong>${esc(err.message || String(err))}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🎁 立即兌換 1 年正式授權序號";
       }
     });
 
